@@ -2,6 +2,7 @@ package codechicken.lib.gui.modular;
 
 import com.google.common.base.Suppliers;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.data.AtlasIds;
@@ -36,7 +37,7 @@ public interface SpriteSupplier extends Supplier<TextureAtlasSprite> {
     }
 
     static SpriteSupplier gui(Identifier spriteLoc) {
-        return of(AtlasIds.GUI, spriteLoc);
+        return of(Sheets.GUI_SHEET, spriteLoc);
     }
 
     static SpriteSupplier of(Identifier atlasLoc, Identifier spriteLoc) {
@@ -45,7 +46,7 @@ public interface SpriteSupplier extends Supplier<TextureAtlasSprite> {
     }
 
     static SpriteSupplier gui(Supplier<Identifier> sup) {
-        return of(() -> new Material(AtlasIds.GUI, sup.get()));
+        return of(() -> new Material(Sheets.GUI_SHEET, sup.get()));
     }
 
     static SpriteSupplier of(Supplier<Material> sup) {

@@ -12,6 +12,8 @@ import codechicken.lib.math.MathHelper;
 import net.covers1624.quack.collection.FastStream;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.Slot;
@@ -37,12 +39,12 @@ import static codechicken.lib.gui.modular.lib.geometry.GeoParam.*;
 public class GuiSlots extends GuiElement<GuiSlots> implements BackgroundRender {
 
     public static final SpriteSupplier[] ARMOR_SLOTS = new SpriteSupplier[] {
-            SpriteSupplier.of(AtlasIds.ITEMS, Identifier.withDefaultNamespace("item/empty_armor_slot_helmet")),
-            SpriteSupplier.of(AtlasIds.ITEMS, Identifier.withDefaultNamespace("item/empty_armor_slot_chestplate")),
-            SpriteSupplier.of(AtlasIds.ITEMS, Identifier.withDefaultNamespace("item/empty_armor_slot_leggings")),
-            SpriteSupplier.of(AtlasIds.ITEMS, Identifier.withDefaultNamespace("item/empty_armor_slot_boots"))
+            SpriteSupplier.of(TextureAtlas.LOCATION_ITEMS, Identifier.withDefaultNamespace("item/empty_armor_slot_helmet")),
+            SpriteSupplier.of(TextureAtlas.LOCATION_ITEMS, Identifier.withDefaultNamespace("item/empty_armor_slot_chestplate")),
+            SpriteSupplier.of(TextureAtlas.LOCATION_ITEMS, Identifier.withDefaultNamespace("item/empty_armor_slot_leggings")),
+            SpriteSupplier.of(TextureAtlas.LOCATION_ITEMS, Identifier.withDefaultNamespace("item/empty_armor_slot_boots"))
     };
-    public static final SpriteSupplier OFF_HAND_SLOT = SpriteSupplier.of(AtlasIds.ITEMS, Identifier.withDefaultNamespace("item/empty_armor_slot_shield"));
+    public static final SpriteSupplier OFF_HAND_SLOT = SpriteSupplier.of(TextureAtlas.LOCATION_ITEMS, Identifier.withDefaultNamespace("item/empty_armor_slot_shield"));
 
     private final int firstSlot;
     private final int slotCount;
