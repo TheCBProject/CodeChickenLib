@@ -15,6 +15,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -167,6 +168,13 @@ public class GuiButton extends GuiElement<GuiButton> {
      */
     public @Nullable GuiText getLabel() {
         return label;
+    }
+
+    public GuiButton configureLabel(Consumer<GuiText> configure) {
+        if (label != null) {
+            configure.accept(label);
+        }
+        return this;
     }
 
     /**
