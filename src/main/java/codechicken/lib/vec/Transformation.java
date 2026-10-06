@@ -32,6 +32,12 @@ public abstract class Transformation extends ITransformation<Vector3, Transforma
         return new TransformationList(this, t);
     }
 
+    public Matrix4 compile() {
+        Matrix4 mat = new Matrix4();
+        apply(mat);
+        return mat;
+    }
+
     @Override
     public boolean load(CCRenderState ccrs) {
         ccrs.pipeline.addRequirement(ccrs.normalAttrib.operationID());

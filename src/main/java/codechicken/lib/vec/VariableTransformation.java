@@ -19,6 +19,11 @@ public abstract class VariableTransformation extends Transformation {
     }
 
     @Override
+    public Matrix4 compile() {
+        return mat.copy();
+    }
+
+    @Override
     public Transformation copy() {
         return this;
     }

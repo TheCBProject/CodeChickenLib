@@ -566,6 +566,11 @@ public class Matrix4 extends Transformation {
     }
 
     @Override
+    public Matrix4 compile() {
+        return copy();
+    }
+
+    @Override
     public void apply(Matrix4 mat) {
         mat.multiply(this);
     }

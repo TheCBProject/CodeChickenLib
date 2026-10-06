@@ -39,6 +39,7 @@ public class TransformationList extends Transformation {
         mat = other.mat;
     }
 
+    @Override
     public Matrix4 compile() {
         if (mat == null) {
             mat = new Matrix4();
