@@ -111,8 +111,8 @@ public interface GuiGraphicsExtension {
                         x0, x1,
                         y0, y1,
                         border,
-                        fillColor,
-                        borderColor
+                        borderColor,
+                        fillColor
                 )
         );
     }
