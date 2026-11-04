@@ -24,6 +24,8 @@ public class ClientInit {
     public static void init(IEventBus modBus) {
         LOCK.lock();
 
+        CCLNetworkClient.initClient();
+
         loadClientConfig();
         CCRenderEventHandler.init();
         HighlightHandler.init();

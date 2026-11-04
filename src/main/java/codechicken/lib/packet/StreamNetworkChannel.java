@@ -17,19 +17,23 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.network.configuration.ICustomConfigurationTask;
 import net.neoforged.neoforge.network.connection.ConnectionType;
 import net.neoforged.neoforge.network.event.RegisterConfigurationTasksEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
-import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+import net.neoforged.neoforge.network.handling.IPayloadHandler;
+import net.neoforged.neoforge.network.handling.MainThreadPayloadHandler;
+import net.neoforged.neoforge.network.registration.HandlerThread;import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
-import java.util.function.Function;
+
+import static java.util.Objects.requireNonNull;
 
 /**
  * A simple Stream based network channel, very similar to the NeoForge api, however
@@ -81,15 +85,15 @@ public final class StreamNetworkChannel {
 
     /**
      * Register a packet to be set to the client during gameplay.
+     * <p>
+     * The packet handle must be assigned via {@link #assignClientHandler} on the client-side only.
      *
-     * @param name    The name of the packet.
-     * @param handler The handler for the packet.
-     * @return A hande to construct packets.
+     * @param name The name of the packet.
+     * @return A handle to construct packets.
+     * @see #assignClientHandler(ClientPacketHandle, PlayHandler)
      */
-    public ClientPacketHandle playToClient(String name, PlayHandler handler) {
-        var type = createType("play", name, PlayPacketType::new);
-        type.clientHandler = handler;
-        return type;
+    public ClientPacketHandle playToClient(String name) {
+        return createType("play", name, PacketKind.CLIENT_HANDLED, PlayPacketType::new);
     }
 
     /**
@@ -97,27 +101,48 @@ public final class StreamNetworkChannel {
      *
      * @param name    The name of the packet.
      * @param handler The handler for the packet.
-     * @return A hande to construct packets.
+     * @return A handle to construct packets.
      */
     public ServerPacketHandle playToServer(String name, PlayHandler handler) {
-        var type = createType("play", name, PlayPacketType::new);
+        var type = createType("play", name, PacketKind.SERVER_HANDLED, PlayPacketType::new);
         type.serverHandler = handler;
         return type;
     }
 
     /**
      * Register a packet to be set to either the client or the server during gameplay.
+     * <p>
+     * The packet's client handle must be assigned via {@link #assignClientHandler} on the client-side only.
      *
      * @param name          The name of the packet.
      * @param serverHandler The handler for the packet server-side.
-     * @param clientHandler The handler for the packet client-side.
-     * @return A hande to construct packets.
+     * @return A handle to construct packets.
+     * @see #assignClientHandler(ClientPacketHandle, PlayHandler)
      */
-    public BidirectionalPacketHandle playBidirectional(String name, PlayHandler serverHandler, PlayHandler clientHandler) {
-        var type = createType("play", name, PlayPacketType::new);
-        type.clientHandler = clientHandler;
+    public BidirectionalPacketHandle playBidirectional(String name, PlayHandler serverHandler) {
+        var type = createType("play", name, PacketKind.BI_DIRECTIONAL, PlayPacketType::new);
         type.serverHandler = serverHandler;
         return type;
+    }
+
+    /**
+     * Assign the client-side handler for a packet.
+     *
+     * @param handle  The packet handle to attach to.
+     * @param handler The handler.
+     */
+    public void assignClientHandler(ClientPacketHandle handle, PlayHandler handler) {
+        // ClientPacketHandle is sealed.
+        var packet = ((PlayPacketType) handle);
+        // Technically possible with whacky casts.
+        if (packet.kind != PacketKind.CLIENT_HANDLED && packet.kind != PacketKind.BI_DIRECTIONAL) {
+            throw new IllegalStateException("Server packets can't have client handlers.");
+        }
+        if (packet.clientHandler != null) {
+            throw new IllegalArgumentException("Client handler already assigned for packet. " + packet.type.id());
+        }
+
+        packet.clientHandler = requireNonNull(handler);
     }
 
     /**
@@ -125,10 +150,28 @@ public final class StreamNetworkChannel {
      *
      * @param name    The name of the packet.
      * @param factory The factory to construct a {@link ICustomConfigurationTask}.
-     * @param handler The handler for the packet client-side.
+     * @return The packet handle.
      */
-    public void configurationToClient(String name, ConfigurationTaskFactory factory, ConfigurationHandler handler) {
-        createType("configuration", name, id -> new ConfigurationPacketType(id, factory, handler));
+    public ConfigurationPacketHandle configurationToClient(String name, ConfigurationTaskFactory factory) {
+        return createType("configuration", name, PacketKind.CLIENT_HANDLED, (id, kind) -> new ConfigurationPacketType(id, kind, factory));
+    }
+
+    /**
+     * Assign the client-side handler for a configuration task packet.
+     *
+     * @param handle  The packet handle to attach to.
+     * @param handler The handler.
+     */
+    public void assignClientHandler(ConfigurationPacketHandle handle, ConfigurationHandler handler) {
+        var packet = ((ConfigurationPacketType) handle);
+        if (packet.kind != PacketKind.CLIENT_HANDLED && packet.kind != PacketKind.BI_DIRECTIONAL) {
+            throw new IllegalStateException("Server packets can't have client handlers.");
+        }
+
+        if (packet.handler != null) {
+            throw new IllegalArgumentException("Handler already assigned for packet. " + packet.type.id());
+        }
+        packet.handler = requireNonNull(handler);
     }
 
     // region Events
@@ -150,11 +193,11 @@ public final class StreamNetworkChannel {
     }
     // endregion
 
-    private <T extends PacketType<?>> T createType(String phase, String name, Function<Identifier, ? extends T> func) {
-        var id = makeId("play", name);
+    private <T extends PacketType<?>> T createType(String phase, String name, PacketKind kind, BiFunction<Identifier, PacketKind, ? extends T> func) {
+        var id = makeId(phase, name);
         if (packets.containsKey(id)) throw new IllegalArgumentException("Packet with name " + name + " for the " + phase + " phase is already registered.");
 
-        var type = func.apply(id);
+        var type = func.apply(id, kind);
         packets.put(id, type);
         return type;
     }
@@ -177,25 +220,54 @@ public final class StreamNetworkChannel {
 
     private static final class PlayPacketType extends PacketType<StreamPacket> implements BidirectionalPacketHandle {
 
+        private final PacketKind kind;
         private @Nullable PlayHandler clientHandler;
         private @Nullable PlayHandler serverHandler;
 
-        private PlayPacketType(Identifier id) {
+        private PlayPacketType(Identifier id, PacketKind kind) {
             super(id);
+            this.kind = kind;
+        }
+
+        private IPayloadHandler<StreamPacket> clientHandler() {
+            if (clientHandler == null) {
+                throw new IllegalStateException("Packet " + type.id() + " does not have a client handler assigned.");
+            }
+
+            return clientHandler::accept;
+        }
+
+        private IPayloadHandler<StreamPacket> serverHandler() {
+            // Should not be possible..
+            if (serverHandler == null) {
+                throw new IllegalStateException("Packet " + type.id() + " does not have a server handler assigned.");
+            }
+
+            return serverHandler::accept;
         }
 
         @Override
         public void register(PayloadRegistrar registrar) {
             var codec = StreamPacket.createCodec(type);
 
-            if (clientHandler != null && serverHandler != null) {
-                registrar.playBidirectional(type, codec, serverHandler::accept, clientHandler::accept);
-            } else if (clientHandler != null) {
-                registrar.playToClient(type, codec, clientHandler::accept);
-            } else if (serverHandler != null) {
-                registrar.playToServer(type, codec, serverHandler::accept);
-            } else {
-                throw new IllegalStateException("Expected clientHandler or serverHandler to be non-null? This should not actually be possible.");
+            switch (kind) {
+                case CLIENT_HANDLED -> {
+                    if (FMLEnvironment.getDist().isClient()) {
+                        registrar.playToClient(type, codec, clientHandler());
+                    } else {
+                        registrar.playToClient(type, codec);
+                    }
+                }
+                case SERVER_HANDLED -> registrar.playToServer(type, codec, serverHandler());
+                case BI_DIRECTIONAL -> {
+                    if (FMLEnvironment.getDist().isClient()) {
+                        if (FMLEnvironment.getDist().isClient()) {
+                            registrar.playBidirectional(type, codec, serverHandler(), clientHandler());
+                        } else {
+                            registrar.playBidirectional(type, codec, serverHandler());
+                        }
+                    }
+                }
             }
         }
 
@@ -220,28 +292,37 @@ public final class StreamNetworkChannel {
         }
     }
 
-    private static final class ConfigurationPacketType extends PacketType<ConfigurationStreamPacket> {
+    private static final class ConfigurationPacketType extends PacketType<ConfigurationStreamPacket> implements ConfigurationPacketHandle {
 
+        private final PacketKind kind;
         public final ConfigurationTask.Type configurationType;
         private final ConfigurationTaskFactory factory;
-        private final ConfigurationHandler handler;
+        private @Nullable ConfigurationHandler handler;
 
-        private ConfigurationPacketType(Identifier id, ConfigurationTaskFactory factory, ConfigurationHandler handler) {
+        private ConfigurationPacketType(Identifier id, PacketKind kind, ConfigurationTaskFactory factory) {
             super(id);
+            this.kind = kind;
             this.factory = factory;
-            this.handler = handler;
             configurationType = new ConfigurationTask.Type(type.id());
+        }
+
+        private IPayloadHandler<ConfigurationStreamPacket> handler() {
+            if (handler == null) {
+                throw new IllegalStateException("Packet " + type.id() + " does not have a handler assigned.");
+            }
+
+            return handler::accept;
         }
 
         @Override
         public void register(PayloadRegistrar registrar) {
             var codec = ConfigurationStreamPacket.createCodec(type);
 
-            registrar.configurationToClient(
-                    type,
-                    codec,
-                    handler::accept
-            );
+            if (FMLEnvironment.getDist().isClient()) {
+                registrar.configurationToClient(type, codec, handler());
+            } else {
+                registrar.configurationToClient(type, codec);
+            }
         }
 
         public ConfigurationTask getTask(ServerConfigurationPacketListener listener) {
@@ -303,10 +384,12 @@ public final class StreamNetworkChannel {
      */
     public interface ConfigurationTaskFactory extends BiFunction<ConfigurationTask.Type, ConfigurationContext, ICustomConfigurationTask> { }
 
+    public sealed interface ConfigurationPacketHandle { }
+
     /**
      * A handle for constructing client-bound packets.
      */
-    public interface ClientPacketHandle {
+    public sealed interface ClientPacketHandle {
 
         /**
          * Construct a packet bound for a client.
@@ -360,7 +443,7 @@ public final class StreamNetworkChannel {
     /**
      * A handle for constructing server-bound packets.
      */
-    public interface ServerPacketHandle {
+    public sealed interface ServerPacketHandle {
 
         /**
          * Construct a packet bound for the server.
@@ -373,5 +456,11 @@ public final class StreamNetworkChannel {
     /**
      * A handle for constructing a packet bound for a client or the server.
      */
-    public interface BidirectionalPacketHandle extends ClientPacketHandle, ServerPacketHandle { }
+    public sealed interface BidirectionalPacketHandle extends ClientPacketHandle, ServerPacketHandle { }
+
+    private enum PacketKind {
+        CLIENT_HANDLED,
+        SERVER_HANDLED,
+        BI_DIRECTIONAL
+    }
 }

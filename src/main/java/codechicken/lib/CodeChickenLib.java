@@ -37,9 +37,6 @@ public class CodeChickenLib {
                 .path(Paths.get("config/ccl.cfg"))
                 .load();
 
-        if (FMLEnvironment.getDist().isClient()) {
-            ClientInit.init(modBus);
-        }
 
         ConfigSyncManager.init(modBus);
 
@@ -48,5 +45,9 @@ public class CodeChickenLib {
         TileChunkLoadHook.init();
 //        ConditionalIngredient.Serializer.init();
         DataGenerators.init(modBus);
+
+        if (FMLEnvironment.getDist().isClient()) {
+            ClientInit.init(modBus);
+        }
     }
 }
