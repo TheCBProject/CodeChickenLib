@@ -656,7 +656,7 @@ public interface MCDataInput {
      */
     default <T> T readRegistryId() {
         Identifier rName = readResourceLocation();
-        return readRegistryIdDirect(unsafeCast(requireNonNull(BuiltInRegistries.REGISTRY.get(rName), "Registry " + rName + " not found.")));
+        return readRegistryIdDirect(unsafeCast(requireNonNull(BuiltInRegistries.REGISTRY.getValue(rName), "Registry " + rName + " not found.")));
     }
 
     default <T> T readWithCodec(StreamDecoder<? super FriendlyByteBuf, T> codec) {
