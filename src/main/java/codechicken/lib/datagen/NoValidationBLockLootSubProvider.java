@@ -17,8 +17,6 @@ import java.util.function.BiConsumer;
  */
 public abstract class NoValidationBLockLootSubProvider extends BlockLootSubProvider {
 
-    private final Map<ResourceKey<LootTable>, LootTable.Builder> map;
-
     protected NoValidationBLockLootSubProvider(HolderLookup.Provider registries) {
         this(Set.of(), registries);
     }
@@ -28,12 +26,7 @@ public abstract class NoValidationBLockLootSubProvider extends BlockLootSubProvi
     }
 
     protected NoValidationBLockLootSubProvider(Set<Item> explosionResistant, FeatureFlagSet flags, HolderLookup.Provider registries) {
-        this(explosionResistant, flags, new HashMap<>(), registries);
-    }
-
-    protected NoValidationBLockLootSubProvider(Set<Item> explosionResistant, FeatureFlagSet flags, Map<ResourceKey<LootTable>, LootTable.Builder> map, HolderLookup.Provider registries) {
-        super(explosionResistant, flags, map, registries);
-        this.map = map;
+        super(explosionResistant, flags, registries);
     }
 
     @Override

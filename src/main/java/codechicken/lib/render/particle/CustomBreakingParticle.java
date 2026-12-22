@@ -8,6 +8,7 @@ public class CustomBreakingParticle extends SingleQuadParticle {
 
     private final float uo;
     private final float vo;
+    private final Layer layer;
 
     public CustomBreakingParticle(ClientLevel world, double x, double y, double z, double dx, double dy, double dz, TextureAtlasSprite icon) {
         super(world, x, y, z, dx, dy, dz, icon);
@@ -16,6 +17,7 @@ public class CustomBreakingParticle extends SingleQuadParticle {
         quadSize /= 2.0F;
         uo = random.nextFloat() * 3.0F;
         vo = random.nextFloat() * 3.0F;
+        layer = SingleQuadParticle.Layer.bySprite(icon);
     }
 
     public static CustomBreakingParticle newLandingParticle(ClientLevel world, double x, double y, double z, double dx, double dy, double dz, TextureAtlasSprite icon) {
@@ -28,7 +30,7 @@ public class CustomBreakingParticle extends SingleQuadParticle {
 
     @Override
     protected Layer getLayer() {
-        return Layer.TERRAIN;
+        return layer;
     }
 
     protected float getU0() {

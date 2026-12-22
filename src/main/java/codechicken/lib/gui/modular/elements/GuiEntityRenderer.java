@@ -4,7 +4,7 @@ import codechicken.lib.gui.modular.lib.BackgroundRender;
 import codechicken.lib.gui.modular.lib.geometry.GuiParent;
 import codechicken.lib.gui.modular.lib.geometry.Rectangle;
 import codechicken.lib.render.CCRenderEventHandler;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -148,7 +148,7 @@ public class GuiEntityRenderer extends GuiElement<GuiEntityRenderer> implements 
     }
 
     @Override
-    public void renderBehind(GuiGraphics graphics, double mouseX, double mouseY, float partialTicks) {
+    public void renderBehind(GuiGraphicsExtractor graphics, double mouseX, double mouseY, float partialTicks) {
         if (invalidEntity) return;
 
         try {
@@ -161,7 +161,7 @@ public class GuiEntityRenderer extends GuiElement<GuiEntityRenderer> implements 
                 if (entity instanceof LivingEntity living) {
                     int eyeOffset = (int) ((entity.getEyeHeight()) * scale);
                     if (trackMouse.get()) {
-                        InventoryScreen.renderEntityInInventoryFollowsMouse(
+                        InventoryScreen.extractEntityInInventoryFollowsMouse(
                                 graphics,
                                 (int) rect.x(), (int) rect.y(),
                                 (int) rect.xMax(), (int) rect.yMax(),
@@ -173,7 +173,7 @@ public class GuiEntityRenderer extends GuiElement<GuiEntityRenderer> implements 
                         );
                     } else {
                         // TODO always tracks mouse for now, need math
-                        InventoryScreen.renderEntityInInventoryFollowsMouse(
+                        InventoryScreen.extractEntityInInventoryFollowsMouse(
                                 graphics,
                                 (int) rect.x(), (int) rect.y(),
                                 (int) rect.xMax(), (int) rect.yMax(),

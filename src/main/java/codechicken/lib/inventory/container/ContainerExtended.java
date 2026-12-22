@@ -69,14 +69,14 @@ public abstract class ContainerExtended extends AbstractContainerMenu {
     }
 
     @Override
-    public void clicked(int slot, int dragType, ClickType clickType, Player player) {
+    public void clicked(int slot, int buttonNum, ContainerInput containerInput, Player player) {
         if (slot >= 0 && slot < slots.size()) {
             if (getSlot(slot) instanceof SlotHandleClicks handleClicks) {
-                handleClicks.slotClick(this, player, dragType, clickType);
+                handleClicks.slotClick(this, player, buttonNum, containerInput);
                 return;
             }
         }
-        super.clicked(slot, dragType, clickType, player);
+        super.clicked(slot, buttonNum, containerInput, player);
     }
 
     @Override

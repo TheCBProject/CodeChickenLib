@@ -4,11 +4,12 @@ import codechicken.lib.colour.Colour;
 import codechicken.lib.gui.modular.lib.geometry.Borders;
 import codechicken.lib.gui.modular.lib.geometry.Rectangle;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.gui.render.state.BlitRenderState;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.state.gui.BlitRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
@@ -24,13 +25,13 @@ import org.jetbrains.annotations.Nullable;
 /**
  * An extension interface providing many various GUI rendering helpers.
  *
- * @see GuiGraphics
+ * @see GuiGraphicsExtractor
  */
 // TODO document all these, they mostly came from the old GuiRender class from ModularGui, and all had documentation.
-public interface GuiGraphicsExtension {
+public interface GuiGraphicsExtractorExtension {
 
-    private GuiGraphics self() {
-        return (GuiGraphics) this;
+    private GuiGraphicsExtractor self() {
+        return (GuiGraphicsExtractor) this;
     }
 
     default void cc$fillGradientH(Rectangle rect, int col1, int col2) {
@@ -259,7 +260,7 @@ public interface GuiGraphicsExtension {
             float u0, float u1,
             float v0, float v1,
             int color) {
-        var texture = self().minecraft.getTextureManager().getTexture(atlas);
+        var texture = Minecraft.getInstance().getTextureManager().getTexture(atlas);
         cc$submitCustom(
                 pipeline, TextureSetup.singleTexture(texture.getTextureView(), texture.getSampler()),
                 x0, x1,
@@ -302,7 +303,7 @@ public interface GuiGraphicsExtension {
             int topBorder, int leftBorder,
             int bottomBorder, int rightBorder,
             int color) {
-        var texture = self().minecraft.getTextureManager().getTexture(sprite.atlasLocation());
+        var texture = Minecraft.getInstance().getTextureManager().getTexture(sprite.atlasLocation());
         cc$submitCustom(
                 pipeline,
                 TextureSetup.singleTexture(texture.getTextureView(), texture.getSampler()),
@@ -354,33 +355,33 @@ public interface GuiGraphicsExtension {
     }
 
     default void cc$drawCenteredString(Font font, FormattedCharSequence text, double x, double y, int color, boolean drawShadow) {
-        cc$drawString(font, text, x - (double) font.width(text) / 2, y, color, drawShadow);
+        cc$text(font, text, x - (double) font.width(text) / 2, y, color, drawShadow);
     }
 
-    default void cc$drawString(Font font, @Nullable String text, double x, double y, int color) {
-        cc$drawString(font, text, x, y, color, true);
+    default void cc$text(Font font, @Nullable String text, double x, double y, int color) {
+        cc$text(font, text, x, y, color, true);
     }
 
-    default void cc$drawString(Font font, @Nullable String text, double x, double y, int color, boolean drawShadow) {
+    default void cc$text(Font font, @Nullable String text, double x, double y, int color, boolean drawShadow) {
         if (text == null) return;
 
-        cc$drawString(font, Language.getInstance().getVisualOrder(FormattedText.of(text)), x, y, color, drawShadow);
+        cc$text(font, Language.getInstance().getVisualOrder(FormattedText.of(text)), x, y, color, drawShadow);
     }
 
-    default void cc$drawString(Font font, Component text, double x, double y, int color) {
-        cc$drawString(font, text, x, y, color, true);
+    default void cc$text(Font font, Component text, double x, double y, int color) {
+        cc$text(font, text, x, y, color, true);
     }
 
-    default void cc$drawString(Font font, Component text, double x, double y, int color, boolean drawShadow) {
-        cc$drawString(font, text.getVisualOrderText(), x, y, color, drawShadow);
+    default void cc$text(Font font, Component text, double x, double y, int color, boolean drawShadow) {
+        cc$text(font, text.getVisualOrderText(), x, y, color, drawShadow);
     }
 
-    default void cc$drawString(Font font, FormattedCharSequence text, double x, double y, int color) {
-        cc$drawString(font, text, x, y, color, true);
+    default void cc$text(Font font, FormattedCharSequence text, double x, double y, int color) {
+        cc$text(font, text, x, y, color, true);
     }
 
-    default void cc$drawString(Font font, FormattedCharSequence text, double x, double y, int color, boolean drawShadow) {
-        self().drawString(font, text, (int) x, (int) y, color, drawShadow);
+    default void cc$text(Font font, FormattedCharSequence text, double x, double y, int color, boolean drawShadow) {
+        self().text(font, text, (int) x, (int) y, color, drawShadow);
     }
 
     default void cc$drawScrollingString(Font font, Component text, double x, double y, double maxX, int color, boolean shadow, boolean scissor) {
@@ -393,7 +394,7 @@ public interface GuiGraphicsExtension {
             double f = Math.sin(1.5707963267948966 * Math.cos(6.283185307179586 * anim / e)) / 2.0 + 0.5;
             double offset = Mth.lerp(f, 0.0, outside);
             if (scissor) cc$enableScissor(x, y - 1, maxX, y + font.lineHeight + 1);
-            cc$drawString(font, text, x - offset, y, color, shadow);
+            cc$text(font, text, x - offset, y, color, shadow);
             if (scissor) cc$disableScissor();
         } else {
             cc$drawCenteredString(font, text, (x + maxX) / 2, y, color, shadow);
@@ -420,23 +421,23 @@ public interface GuiGraphicsExtension {
         self().disableScissor();
     }
 
-    default void cc$renderItem(ItemStack stack, double x, double y, int rand) {
-        self().renderItem(stack, (int) x, (int) y, rand);
+    default void cc$item(ItemStack stack, double x, double y, int rand) {
+        self().item(stack, (int) x, (int) y, rand);
     }
 
-    default void cc$renderItem(@Nullable LivingEntity entity, ItemStack stack, double x, double y, int rand) {
+    default void cc$item(@Nullable LivingEntity entity, ItemStack stack, double x, double y, int rand) {
         if (entity == null) {
-            self().renderItem(stack, (int) x, (int) y, rand);
+            self().item(stack, (int) x, (int) y, rand);
         } else {
-            self().renderItem(entity, stack, (int) x, (int) y, rand);
+            self().item(entity, stack, (int) x, (int) y, rand);
         }
     }
 
-    default void cc$renderItemDecorations(Font font, ItemStack stack, double x, double y) {
-        cc$renderItemDecorations(font, stack, x, y, null);
+    default void cc$itemDecorations(Font font, ItemStack stack, double x, double y) {
+        cc$itemDecorations(font, stack, x, y, null);
     }
 
-    default void cc$renderItemDecorations(Font font, ItemStack stack, double x, double y, @Nullable String text) {
-        self().renderItemDecorations(font, stack, (int) x, (int) y, text);
+    default void cc$itemDecorations(Font font, ItemStack stack, double x, double y, @Nullable String text) {
+        self().itemDecorations(font, stack, (int) x, (int) y, text);
     }
 }

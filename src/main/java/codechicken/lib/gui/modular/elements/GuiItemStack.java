@@ -3,7 +3,7 @@ package codechicken.lib.gui.modular.elements;
 import codechicken.lib.gui.modular.lib.BackgroundRender;
 import codechicken.lib.gui.modular.lib.geometry.GuiParent;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
@@ -22,6 +22,7 @@ import static codechicken.lib.gui.modular.lib.geometry.GeoParam.WIDTH;
  * Created by brandon3055 on 03/09/2023
  */
 public class GuiItemStack extends GuiElement<GuiItemStack> implements BackgroundRender {
+
     private Supplier<ItemStack> stack;
     private Supplier<Boolean> decorate = () -> true;
     private Supplier<Boolean> toolTip = () -> true;
@@ -93,19 +94,19 @@ public class GuiItemStack extends GuiElement<GuiItemStack> implements Background
     }
 
     @Override
-    public void renderBehind(GuiGraphics render, double mouseX, double mouseY, float partialTicks) {
+    public void renderBehind(GuiGraphicsExtractor render, double mouseX, double mouseY, float partialTicks) {
         ItemStack stack = this.stack.get();
         if (stack.isEmpty()) return;
 
         // TODO size needs to be applied via pose transform
-        render.cc$renderItem(stack, xMin(), yMin(), (int) (xMin() + (xSize() * yMin())));
+        render.cc$item(stack, xMin(), yMin(), (int) (xMin() + (xSize() * yMin())));
         if (decorate.get()) {
-            render.cc$renderItemDecorations(Minecraft.getInstance().font, stack, xMin(), yMin());
+            render.cc$itemDecorations(Minecraft.getInstance().font, stack, xMin(), yMin());
         }
     }
 
     @Override
-    public boolean renderOverlay(GuiGraphics graphics, double mouseX, double mouseY, float partialTicks, boolean consumed) {
+    public boolean renderOverlay(GuiGraphicsExtractor graphics, double mouseX, double mouseY, float partialTicks, boolean consumed) {
         if (super.renderOverlay(graphics, mouseX, mouseY, partialTicks, consumed)) return true;
         var stack = this.stack.get();
         if (isMouseOver() && !stack.isEmpty() && toolTip.get()) {

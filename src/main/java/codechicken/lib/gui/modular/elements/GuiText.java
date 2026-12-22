@@ -7,7 +7,7 @@ import codechicken.lib.gui.modular.lib.geometry.GuiParent;
 import codechicken.lib.gui.modular.lib.geometry.Position;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
@@ -208,7 +208,7 @@ public class GuiText extends GuiElement<GuiText> implements ForegroundRender {
     }
 
     @Override
-    public void renderInFront(GuiGraphics graphics, double mouseX, double mouseY, float partialTicks) {
+    public void renderInFront(GuiGraphicsExtractor graphics, double mouseX, double mouseY, float partialTicks) {
         Component component = getText();
         if (component == null) return;
         Font font = Minecraft.getInstance().font;
@@ -234,7 +234,7 @@ public class GuiText extends GuiElement<GuiText> implements ForegroundRender {
             textWidth = font.width(formatted);
 
             double xPos = alignment == MIN ? xMin() : alignment == MAX ? xMax() - textWidth : xMin() + xSize() / 2 - textWidth / 2D;
-            graphics.cc$drawString(font, formatted, xPos, yPos, getTextColour(), getShadow());
+            graphics.cc$text(font, formatted, xPos, yPos, getTextColour(), getShadow());
         }
         //Draw Wrapped
         else if ((tooLong || font().split(component, Integer.MAX_VALUE).size() > 1) && wrap) {
@@ -245,7 +245,7 @@ public class GuiText extends GuiElement<GuiText> implements ForegroundRender {
             for (FormattedCharSequence line : list) {
                 int lineWidth = font.width(line);
                 double xPos = alignment == MIN ? xMin() : alignment == MAX ? xMax() - lineWidth : xMin() + xSize() / 2 - lineWidth / 2D;
-                graphics.cc$drawString(font, line, xPos, yPos, getTextColour(), getShadow());
+                graphics.cc$text(font, line, xPos, yPos, getTextColour(), getShadow());
                 yPos += font.lineHeight;
             }
         }
@@ -258,7 +258,7 @@ public class GuiText extends GuiElement<GuiText> implements ForegroundRender {
         //Draw
         else {
             double xPos = alignment == MIN ? xMin() : alignment == MAX ? xMax() - textWidth : xMin() + xSize() / 2 - textWidth / 2D;
-            graphics.cc$drawString(font, component, xPos, yPos, getTextColour(), getShadow());
+            graphics.cc$text(font, component, xPos, yPos, getTextColour(), getShadow());
         }
 
         if (rotation != null) {

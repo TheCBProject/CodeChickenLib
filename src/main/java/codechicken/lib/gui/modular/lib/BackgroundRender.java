@@ -1,7 +1,7 @@
 package codechicken.lib.gui.modular.lib;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
  * Allows a Gui Elements to render content behind child elements.
@@ -16,8 +16,8 @@ public interface BackgroundRender {
      * When rendering element content, always use the {@link PoseStack} available via the provided {@link GuiRender}
      * Where applicable, always use push/pop to ensure the stack is returned to its original state after your rendering is complete.
      *
-     * @param render       Contains gui context information as well as essential render methods/utils including the PoseStack.
+     * @param render Contains gui context information as well as essential render methods/utils including the PoseStack.
      */
-    void renderBehind(GuiGraphics render, double mouseX, double mouseY, float partialTicks);
+    void renderBehind(GuiGraphicsExtractor render, double mouseX, double mouseY, float partialTicks);
 
 }

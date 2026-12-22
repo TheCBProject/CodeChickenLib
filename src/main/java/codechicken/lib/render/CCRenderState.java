@@ -17,20 +17,10 @@ import codechicken.lib.vec.Matrix4;
 import codechicken.lib.vec.Vector3;
 import codechicken.lib.vec.Vertex5;
 import com.mojang.blaze3d.vertex.*;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.BlockAndTintGetter;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.neoforged.neoforge.fluids.FluidStack;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.List;
 
 import static java.util.Objects.requireNonNull;
 
@@ -38,8 +28,6 @@ import static java.util.Objects.requireNonNull;
  * The core of the CodeChickenLib render system.
  * Where possible assign a local var of CCRenderState to avoid millions of calls to instance();
  * Uses a ThreadLocal system to assign each thread their own CCRenderState so we can use it in Multithreaded chunk batching.
- * <p>
- * Piping Vanilla {@link BakedQuad} instances through here possible via {@link BakedVertexSource}.
  */
 public class CCRenderState {
 
@@ -192,12 +180,6 @@ public class CCRenderState {
         colour = baseColour = alphaOverride = -1;
     }
 
-    public void preRenderWorld(BlockAndTintGetter world, BlockPos pos) {
-        this.reset();
-        this.colour = 0xFFFFFFFF;
-        this.setBrightness(world, pos);
-    }
-
     public void setPipeline(IVertexOperation... ops) {
         pipeline.setPipeline(ops);
     }
@@ -258,39 +240,12 @@ public class CCRenderState {
         if (sprite != null && r instanceof ISpriteAwareVertexConsumer cons) {
             cons.sprite(sprite);
         }
-        List<VertexFormatElement> elements = fmt.getElements();
-        for (VertexFormatElement fmte : elements) {
-            switch (fmte.usage()) {
-                case POSITION -> r.addVertex((float) vert.vec.x, (float) vert.vec.y, (float) vert.vec.z);
-                case UV -> {
-                    switch (fmte.index()) {
-                        case 0 -> r.setUv((float) vert.uv.u, (float) vert.uv.v);
-                        case 1 -> r.setOverlay(overlay);
-                        case 2 -> r.setLight(brightness);
-                        default -> throw new UnsupportedOperationException("Unknown UV index. " + fmte.index());
-                    }
-                }
-                case COLOR -> r.setColor(colour >>> 24, colour >> 16 & 0xFF, colour >> 8 & 0xFF, alphaOverride >= 0 ? alphaOverride : colour & 0xFF);
-                case NORMAL -> r.setNormal((float) normal.x, (float) normal.y, (float) normal.z);
-                default -> throw new UnsupportedOperationException("Generic vertex format element");
-            }
-        }
-    }
-
-    public void setBrightness(BlockAndTintGetter world, BlockPos pos) {
-        brightness = LevelRenderer.getLightColor(world, pos);
-    }
-
-    public void setBrightness(Entity entity, float frameDelta) {
-        brightness = Minecraft.getInstance().getEntityRenderDispatcher().getPackedLightCoords(entity, frameDelta);
-    }
-
-    public void setFluidColour(FluidStack fluidStack) {
-        setFluidColour(fluidStack, 0xFF);
-    }
-
-    public void setFluidColour(FluidStack fluidStack, int alpha) {
-        this.baseColour = IClientFluidTypeExtensions.of(fluidStack.getFluid()).getTintColor(fluidStack) << 8 | alpha;
+        r.addVertex((float) vert.vec.x, (float) vert.vec.y, (float) vert.vec.z);
+        r.setUv((float) vert.uv.u, (float) vert.uv.v);
+        r.setOverlay(overlay);
+        r.setLight(brightness);
+        r.setColor(colour >>> 24, colour >> 16 & 0xFF, colour >> 8 & 0xFF, alphaOverride >= 0 ? alphaOverride : colour & 0xFF);
+        r.setNormal((float) normal.x, (float) normal.y, (float) normal.z);
     }
 
     public void setColour(Colour colour) {

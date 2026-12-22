@@ -1,6 +1,6 @@
 package codechicken.lib.model;
 
-import net.minecraft.client.renderer.block.model.BlockModelPart;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.resources.Identifier;
 
 import java.util.List;
@@ -14,7 +14,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public abstract class DynamicallyBakedModel<S> extends DynamicModel {
 
-    private final Map<S, List<BlockModelPart>> parts = new ConcurrentHashMap<>();
+    private final Map<S, BakedState> parts = new ConcurrentHashMap<>();
 
     public DynamicallyBakedModel(Identifier identifier) {
         super(identifier);
@@ -26,8 +26,18 @@ public abstract class DynamicallyBakedModel<S> extends DynamicModel {
      * @param state  The model state.
      * @param output The parts to add to.
      */
-    public final void collect(S state, List<BlockModelPart> output) {
-        output.addAll(parts.computeIfAbsent(state, this::bake));
+    public final void collect(S state, List<BlockStateModelPart> output) {
+        output.addAll(ensureBaked(state).parts);
+    }
+
+    /**
+     * Get the material flags for this model.
+     *
+     * @param state The model state.
+     * @return The flags.
+     */
+    public final int materialFlags(S state) {
+        return ensureBaked(state).materialFlags;
     }
 
     /**
@@ -36,11 +46,26 @@ public abstract class DynamicallyBakedModel<S> extends DynamicModel {
      * @param state The state.
      * @return The baked parts.
      */
-    protected abstract List<BlockModelPart> bake(S state);
+    protected abstract List<BlockStateModelPart> bake(S state);
 
     @Override
     protected void clear() {
         super.clear();
         parts.clear();
+    }
+
+    private BakedState ensureBaked(S state) {
+        return parts.computeIfAbsent(state, e -> new BakedState(bake(e)));
+    }
+
+    private record BakedState(List<BlockStateModelPart> parts, int materialFlags) {
+
+        public BakedState(List<BlockStateModelPart> parts) {
+            int flags = 0;
+            for (var part : parts) {
+                flags |= part.materialFlags();
+            }
+            this(parts, flags);
+        }
     }
 }

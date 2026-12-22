@@ -1,11 +1,12 @@
 package codechicken.lib.render.buffer;
 
 import codechicken.lib.model.Quad;
+import com.mojang.blaze3d.platform.Transparency;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.QuadCollection;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.resources.model.geometry.QuadCollection;
 import net.minecraft.core.Direction;
 import net.minecraft.util.ARGB;
 
@@ -24,6 +25,7 @@ public class BakedQuadVertexBuilder implements VertexConsumer, ISpriteAwareVerte
 
     private boolean shade = false;
     private boolean ambientOcclusion = true;
+    private boolean forceTranslucent = false;
 
     private final Quad current = new Quad();
     private int vertex = -1;
@@ -43,6 +45,7 @@ public class BakedQuadVertexBuilder implements VertexConsumer, ISpriteAwareVerte
         quadList.clear();
         shade = false;
         ambientOcclusion = true;
+        forceTranslucent = false;
         vertex = -1;
     }
 
@@ -52,6 +55,10 @@ public class BakedQuadVertexBuilder implements VertexConsumer, ISpriteAwareVerte
 
     public void setAmbientOcclusion(boolean ambientOcclusion) {
         this.ambientOcclusion = ambientOcclusion;
+    }
+
+    public void setForceTranslucent(boolean forceTranslucent) {
+        this.forceTranslucent = forceTranslucent;
     }
 
     @Override
@@ -119,6 +126,11 @@ public class BakedQuadVertexBuilder implements VertexConsumer, ISpriteAwareVerte
                 throw new IllegalStateException("Sprite not set.");
             }
             current.calculateOrientation(false);
+            if (!forceTranslucent) {
+                current.calculateLayerAndTransparency();
+            } else {
+                current.setLayerFromTransparency(Transparency.TRANSLUCENT);
+            }
             current.shade = shade;
             current.ambientOcclusion = ambientOcclusion;
             quadList.add(current.bake());

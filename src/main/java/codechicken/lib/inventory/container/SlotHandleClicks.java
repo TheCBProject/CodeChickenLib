@@ -2,7 +2,7 @@ package codechicken.lib.inventory.container;
 
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 
 public abstract class SlotHandleClicks extends Slot {
@@ -11,5 +11,5 @@ public abstract class SlotHandleClicks extends Slot {
         super(inv, slot, x, y);
     }
 
-    public abstract void slotClick(ContainerExtended container, Player player, int button, ClickType clickType);
+    public abstract void slotClick(ContainerExtended container, Player player, int button, ContainerInput containerInput);
 }

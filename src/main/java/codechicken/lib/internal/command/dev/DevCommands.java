@@ -28,11 +28,9 @@ public class DevCommands {
     private static int setupWorld(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
         MinecraftServer server = source.getServer();
-        GameRules gameRules = server.getWorldData().getGameRules();
+        GameRules gameRules = server.getGameRules();
 
-        for (ServerLevel level : server.getAllLevels()) {
-            level.setWeatherParameters(6000, 0, false, false);
-        }
+        server.setWeatherParameters(6000, 0, false, false);
 
         gameRules.set(GameRules.ADVANCE_TIME, false, server);
         gameRules.set(GameRules.ADVANCE_WEATHER, false, server);

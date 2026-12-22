@@ -5,9 +5,7 @@ import codechicken.lib.gui.modular.lib.container.ContainerGuiProvider;
 import codechicken.lib.gui.modular.lib.container.ContainerScreenAccess;
 import codechicken.lib.gui.modular.lib.geometry.GeoParam;
 import net.minecraft.ChatFormatting;
-import net.minecraft.util.Util;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -15,9 +13,10 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
@@ -77,44 +76,44 @@ public class ModularGuiContainer<T extends AbstractContainerMenu> extends Abstra
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         GuiElement<?> root = modularGui.getRoot();
         topPos = (int) root.getValue(GeoParam.TOP);
         leftPos = (int) root.getValue(GeoParam.LEFT);
         imageWidth = (int) root.getValue(GeoParam.WIDTH);
         imageHeight = (int) root.getValue(GeoParam.HEIGHT);
 
-        super.render(graphics, mouseX, mouseY, partialTicks);
+        super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 
         if (!handleFloatingItemRender(graphics, mouseX, mouseY) && !renderHoveredStackToolTip(graphics, mouseX, mouseY)) {
             modularGui.renderOverlay(graphics, partialTicks);
         }
     }
 
-    private void renderModularGui(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    private void renderModularGui(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         modularGui.render(graphics, partialTicks);
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         if (modularGui.renderBackground()) {
-            super.renderBackground(graphics, mouseX, mouseY, partialTick);
+            super.extractBackground(graphics, mouseX, mouseY, partialTick);
         }
     }
 
     @Override
-    public void renderCarriedItem(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    public void extractCarriedItem(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
         if (modularGui.vanillaSlotRendering()) return;
-        super.renderCarriedItem(guiGraphics, mouseX, mouseY);
+        super.extractCarriedItem(guiGraphics, mouseX, mouseY);
     }
 
     @Override
-    public void renderSnapbackItem(GuiGraphics guiGraphics) {
+    public void extractSnapbackItem(GuiGraphicsExtractor guiGraphics) {
         if (modularGui.vanillaSlotRendering()) return;
-        super.renderSnapbackItem(guiGraphics);
+        super.extractSnapbackItem(guiGraphics);
     }
 
-    protected boolean handleFloatingItemRender(GuiGraphics graphics, int mouseX, int mouseY) {
+    protected boolean handleFloatingItemRender(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         if (modularGui.vanillaSlotRendering()) return false;
         boolean ret = false;
 
@@ -130,7 +129,7 @@ public class ModularGuiContainer<T extends AbstractContainerMenu> extends Abstra
                     countOverride = ChatFormatting.YELLOW + "0";
                 }
             }
-            renderFloatingItem(graphics, stack, mouseX - 8, mouseY - yOffset, countOverride);
+            extractFloatingItem(graphics, stack, mouseX - 8, mouseY - yOffset, countOverride);
             ret = modularGui.doesFloatingItemDisableToolTips();
         }
 
@@ -140,7 +139,7 @@ public class ModularGuiContainer<T extends AbstractContainerMenu> extends Abstra
             int yDist = snapbackData.end().y - snapbackData.start().y;
             int xPos = snapbackData.start().x + (int) ((float) xDist * anim);
             int yPos = snapbackData.start().y + (int) ((float) yDist * anim);
-            renderFloatingItem(graphics, snapbackData.item(), xPos + leftPos, yPos + topPos, null);
+            extractFloatingItem(graphics, snapbackData.item(), xPos + leftPos, yPos + topPos, null);
             if (anim >= 1.0F) {
                 this.snapbackData = null;
             }
@@ -150,7 +149,7 @@ public class ModularGuiContainer<T extends AbstractContainerMenu> extends Abstra
         return ret;
     }
 
-    protected boolean renderHoveredStackToolTip(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    protected boolean renderHoveredStackToolTip(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
         if (this.menu.getCarried().isEmpty() && this.hoveredSlot != null && this.hoveredSlot.hasItem() && showTooltipWithItemInHand(hoveredSlot.getItem())) {
             GuiElement<?> handler = modularGui.getSlotHandler(hoveredSlot);
             if (handler != null && (handler.blockMouseOver(handler, mouseX, mouseY) || !handler.isMouseOver())) {
@@ -222,13 +221,9 @@ public class ModularGuiContainer<T extends AbstractContainerMenu> extends Abstra
     //=== AbstractContainerMenu Overrides ===//
 
     @Override
-    protected void renderBg(GuiGraphics guiGraphics, float f, int i, int j) {
-    }
-
-    @Override
-    protected void renderSlot(GuiGraphics guiGraphics, Slot slot, int mouseX, int mouseY) {
+    protected void extractSlot(GuiGraphicsExtractor guiGraphics, Slot slot, int mouseX, int mouseY) {
         if (modularGui.vanillaSlotRendering()) {
-            super.renderSlot(guiGraphics, slot, mouseX, mouseY);
+            super.extractSlot(guiGraphics, slot, mouseX, mouseY);
         } else {
             renderingSlots = true;
         }
@@ -236,7 +231,7 @@ public class ModularGuiContainer<T extends AbstractContainerMenu> extends Abstra
 
     //Modular gui friendly version of the slot render
     @Override
-    public void doRenderSlot(GuiGraphics graphics, Slot slot) {
+    public void doRenderSlot(GuiGraphicsExtractor graphics, Slot slot) {
         if (modularGui.vanillaSlotRendering()) return;
         int slotX = slot.x + leftPos;
         int slotY = slot.y + topPos;
@@ -257,7 +252,7 @@ public class ModularGuiContainer<T extends AbstractContainerMenu> extends Abstra
                 dragingToSlot = true;
                 int k = Math.min(carriedStack.getMaxStackSize(), slot.getMaxStackSize(carriedStack));
                 int l = slot.getItem().isEmpty() ? 0 : slot.getItem().getCount();
-                int m = AbstractContainerMenu.getQuickCraftPlaceCount(this.quickCraftSlots, this.quickCraftingType, carriedStack) + l;
+                int m = AbstractContainerMenu.getQuickCraftPlaceCount(this.quickCraftSlots.size(), this.quickCraftingType, carriedStack) + l;
                 if (m > k) {
                     m = k;
                     countString = ChatFormatting.YELLOW.toString() + k;
@@ -292,7 +287,7 @@ public class ModularGuiContainer<T extends AbstractContainerMenu> extends Abstra
     }
 
     @Override //Disable vanilla title and inventory name rendering
-    protected void renderLabels(GuiGraphics guiGraphics, int i, int j) {
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int i, int j) {
         renderingSlots = false;
     }
 
@@ -310,11 +305,11 @@ public class ModularGuiContainer<T extends AbstractContainerMenu> extends Abstra
     }
 
     @Override
-    protected void slotClicked(Slot slot, int i, int j, ClickType clickType) {
+    protected void slotClicked(Slot slot, int slotId, int buttonNum, ContainerInput containerInput) {
         if (slot != null) {
             GuiElement<?> handler = modularGui.getSlotHandler(slot);
             if (handler != null && !handler.isEnabled()) return;
         }
-        super.slotClicked(slot, i, j, clickType);
+        super.slotClicked(slot, slotId, buttonNum, containerInput);
     }
 }

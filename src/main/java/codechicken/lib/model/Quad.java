@@ -23,9 +23,14 @@ import codechicken.lib.math.MathHelper;
 import codechicken.lib.vec.Cuboid6;
 import codechicken.lib.vec.Vector3;
 import codechicken.lib.vec.uv.UV;
+import com.mojang.blaze3d.platform.Transparency;
 import net.minecraft.client.model.geom.builders.UVPair;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.Direction;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.phys.AABB;
@@ -49,12 +54,15 @@ public class Quad {
             new Vertex(),
             new Vertex()
     };
-    public int tintIndex = -1;
     public @Nullable Direction direction;
+
+    public int tintIndex = -1;
     public @Nullable TextureAtlasSprite sprite;
     public boolean shade = false;
     public int lightEmission = 0;
     public boolean ambientOcclusion = true;
+    public @Nullable ChunkSectionLayer layer;
+    public @Nullable RenderType itemRenderType;
 
     // Cache for normal computation.
     private final Vector3 v1 = new Vector3();
@@ -212,6 +220,38 @@ public class Quad {
         direction = Direction.getApproximateNearest(normal.x, normal.y, normal.z);
     }
 
+    public void calculateLayerAndTransparency() {
+        requireNonNull(sprite, "Sprite must be set.");
+        float minU = 1;
+        float minV = 1;
+        float maxU = 0;
+        float maxV = 0;
+        for (var v : vertices) {
+            minU = Math.min(minU, (float)v.uv.u);
+            minV = Math.min(minV, (float)v.uv.v);
+            maxU = Math.max(maxU, (float)v.uv.u);
+            maxV = Math.max(maxV, (float)v.uv.v);
+        }
+        // TODO, raster based?
+        // This is not perfect, in theory you could have a quad which, given its vertices, never touches
+        // translucent or transparent sections of the texture, but clamping min/max UV could.
+        // This should work fine for basically everything that will be using this, most things are cubes,
+        // but any triangulated faces may get incorrect translucency/transparency on some quads.
+        var transparency = sprite.contents()
+                .computeTransparency(minU, minV, maxU, maxV);
+        setLayerFromTransparency(transparency);
+    }
+
+    public void setLayerFromTransparency(Transparency transparency) {
+        requireNonNull(sprite, "Sprite must be set.");
+        layer = ChunkSectionLayer.byTransparency(transparency);
+        if (sprite.atlasLocation().equals(TextureAtlas.LOCATION_BLOCKS)) {
+            itemRenderType = transparency.hasTranslucent() ? Sheets.translucentBlockItemSheet() : Sheets.cutoutBlockItemSheet();
+        } else {
+            itemRenderType = transparency.hasTranslucent() ? Sheets.translucentItemSheet() : Sheets.cutoutItemSheet();
+        }
+    }
+
     /**
      * @return A complete copy of this quad.
      */
@@ -236,12 +276,16 @@ public class Quad {
                     colors.color(i)
             );
         }
-        tintIndex = quad.tintIndex();
+        var mat = quad.materialInfo();
         direction = quad.direction();
-        sprite = quad.sprite();
-        shade = quad.shade();
-        lightEmission = quad.lightEmission();
-        ambientOcclusion = quad.hasAmbientOcclusion();
+
+        tintIndex = mat.tintIndex();
+        sprite = mat.sprite();
+        shade = mat.shade();
+        lightEmission = mat.lightEmission();
+        ambientOcclusion = mat.ambientOcclusion();
+        layer = mat.layer();
+        itemRenderType = mat.itemRenderType();
         return this;
     }
 
@@ -255,12 +299,14 @@ public class Quad {
         for (int i = 0; i < vertices.length; i++) {
             vertices[i].copyFrom(quad.vertices[i]);
         }
-        tintIndex = quad.tintIndex;
         direction = quad.direction;
+        tintIndex = quad.tintIndex;
         sprite = quad.sprite;
         shade = quad.shade;
         lightEmission = quad.lightEmission;
         ambientOcclusion = quad.ambientOcclusion;
+        layer = quad.layer;
+        itemRenderType = quad.itemRenderType;
         return this;
     }
 
@@ -279,11 +325,16 @@ public class Quad {
                 vertices[1].packUV(),
                 vertices[2].packUV(),
                 vertices[3].packUV(),
-                tintIndex,
                 requireNonNull(direction, "Direction not computed."),
-                requireNonNull(sprite, "Quad requires a sprite."),
-                shade,
-                lightEmission,
+                new BakedQuad.MaterialInfo(
+                        requireNonNull(sprite, "Quad requires a sprite."),
+                        requireNonNull(layer, "Quad requires a layer."),
+                        requireNonNull(itemRenderType, "Quad requires an item render type."),
+                        tintIndex,
+                        shade,
+                        lightEmission,
+                        ambientOcclusion
+                ),
                 BakedNormals.of(
                         vertices[0].packNormal(),
                         vertices[1].packNormal(),
@@ -295,8 +346,7 @@ public class Quad {
                         vertices[1].color,
                         vertices[2].color,
                         vertices[3].color
-                ),
-                ambientOcclusion
+                )
         );
     }
 

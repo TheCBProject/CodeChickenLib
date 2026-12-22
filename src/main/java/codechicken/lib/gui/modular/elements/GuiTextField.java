@@ -5,9 +5,8 @@ import codechicken.lib.gui.modular.lib.TextState;
 import codechicken.lib.gui.modular.lib.geometry.Constraint;
 import codechicken.lib.gui.modular.lib.geometry.GuiParent;
 import com.mojang.blaze3d.platform.InputConstants;
-import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -16,6 +15,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringUtil;
+import net.minecraft.util.Util;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
@@ -601,7 +601,7 @@ public class GuiTextField extends GuiElement<GuiTextField> implements Background
     }
 
     @Override
-    public void renderBehind(GuiGraphics render, double mouseX, double mouseY, float partialTicks) {
+    public void renderBehind(GuiGraphicsExtractor render, double mouseX, double mouseY, float partialTicks) {
         var font = Minecraft.getInstance().font;
         String value = getValue();
         int colour = textColor.get();
@@ -622,7 +622,7 @@ public class GuiTextField extends GuiElement<GuiTextField> implements Background
         if (!displayText.isEmpty()) {
             String drawString = flag ? displayText.substring(0, textStart) : displayText;
             var formatted = formatter.apply(drawString, displayPos);
-            render.cc$drawString(font, formatted, drawX, drawY, colour, shadow.get());
+            render.cc$text(font, formatted, drawX, drawY, colour, shadow.get());
             drawEnd += font.width(formatted) + 1;
         }
 
@@ -637,18 +637,18 @@ public class GuiTextField extends GuiElement<GuiTextField> implements Background
         }
 
         if (!displayText.isEmpty() && flag && textStart < displayText.length()) {
-            render.cc$drawString(font, formatter.apply(displayText.substring(textStart), cursorPos), drawEnd, drawY, colour, shadow.get());
+            render.cc$text(font, formatter.apply(displayText.substring(textStart), cursorPos), drawEnd, drawY, colour, shadow.get());
         }
 
         if (suggestion != null && value.isEmpty()) {
-            render.cc$drawString(font, suggestion.get(), (float) (k1 - 1), (float) drawY, suggestionColour.get(), suggestionShadow.get());
+            render.cc$text(font, suggestion.get(), (float) (k1 - 1), (float) drawY, suggestionColour.get(), suggestionShadow.get());
         }
 
         if (cursorBlink) {
             if (flag2) {
                 render.cc$fill(k1, drawY - 1, k1 + 1, drawY + 1 + 9, -3092272);
             } else {
-                render.cc$drawString(font, "_", (float) k1, (float) drawY, colour, shadow.get());
+                render.cc$text(font, "_", (float) k1, (float) drawY, colour, shadow.get());
             }
         }
 

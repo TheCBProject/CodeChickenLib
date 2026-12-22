@@ -5,6 +5,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.ItemLike;
 
@@ -35,8 +36,8 @@ public class SpecialCraftingRecipeBuilder implements RecipeBuilder {
         return builder(id.get(), factory);
     }
 
-    public static SpecialCraftingRecipeBuilder builder(ItemStack id, Factory factory) {
-        return builder(id.getItem(), factory);
+    public static SpecialCraftingRecipeBuilder builder(ItemStackTemplate id, Factory factory) {
+        return builder(id.item().getKey().identifier(), factory);
     }
 
     public static SpecialCraftingRecipeBuilder builder(String id, Factory factory) {

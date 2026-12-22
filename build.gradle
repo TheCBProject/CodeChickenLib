@@ -4,12 +4,12 @@ plugins {
     id 'java-library'
     id 'maven-publish'
     id 'signing'
-    id 'net.neoforged.moddev' version '2.0.141'
+    id 'net.neoforged.moddev' version '2.0.148'
 }
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
+        languageVersion = JavaLanguageVersion.of(25)
     }
     withSourcesJar()
     withJavadocJar()
@@ -25,7 +25,7 @@ sourceSets.main.resources.srcDirs += "src/main/generated"
 mod_version = "${mod_version}." + (System.getenv("BUILD_NUMBER") ?: "1")
 version = "${mc_version}-${mod_version}"
 println "Starting build of ${base.archivesName.get()}, Version: ${mod_version}"
-println "Using Forge: ${forge_version}, for Minecraft: ${mc_version}"
+println "Using NeoForge: ${forge_version}, for Minecraft: ${mc_version}"
 
 neoForge {
     enable {
