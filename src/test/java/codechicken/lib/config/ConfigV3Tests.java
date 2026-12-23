@@ -3,7 +3,6 @@ package codechicken.lib.config;
 import codechicken.lib.config.ConfigCallback.Reason;
 import codechicken.lib.config.ConfigValueListImpl.StringList;
 import codechicken.lib.config.parser.ConfigSerializer;
-import codechicken.lib.data.MCDataByteBuf;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import it.unimi.dsi.fastutil.booleans.BooleanArrayList;
