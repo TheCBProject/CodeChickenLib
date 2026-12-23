@@ -25,6 +25,14 @@ import java.util.List;
 public class RenderUtils {
 
     private static final Vector3[] vectors = new Vector3[8];
+    private static final RenderType FLUID_RENDER = RenderType.create("ccl:fluid_render", DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, VertexFormat.Mode.QUADS, 256,
+            RenderType.CompositeState.builder()
+                    .setShaderState(RenderType.POSITION_COLOR_TEX_LIGHTMAP_SHADER)
+                    .setTextureState(RenderType.BLOCK_SHEET)
+                    .setTransparencyState(RenderType.TRANSLUCENT_TRANSPARENCY)
+                    .setLightmapState(RenderType.LIGHTMAP)
+                    .createCompositeState(false)
+    );
 
     static {
         for (int i = 0; i < vectors.length; i++) {
@@ -33,13 +41,7 @@ public class RenderUtils {
     }
 
     public static RenderType getFluidRenderType() {
-        return RenderType.create("ccl:fluid_render", DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, VertexFormat.Mode.QUADS, 256, RenderType.CompositeState.builder()
-                .setShaderState(RenderType.POSITION_COLOR_TEX_LIGHTMAP_SHADER)
-                .setTextureState(RenderType.BLOCK_SHEET)
-                .setTransparencyState(RenderType.TRANSLUCENT_TRANSPARENCY)
-                .setLightmapState(RenderType.LIGHTMAP)
-                .createCompositeState(false)
-        );
+        return FLUID_RENDER;
     }
 
     public static void renderFluidCuboid(CCRenderState ccrs, Matrix4 mat, RenderType renderType, MultiBufferSource source, FluidStack stack, Cuboid6 bound, double capacity, double res) {
