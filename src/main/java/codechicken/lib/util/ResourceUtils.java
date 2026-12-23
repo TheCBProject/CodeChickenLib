@@ -52,7 +52,9 @@ public class ResourceUtils {
      * Registers a IResourceManagerReloadListener to MC's resource manager.
      *
      * @param reloadListener The listener.
+     * @deprecated Use events instead, using this can cause crashes without ModernFix installed.
      */
+    @Deprecated (forRemoval = true)
     public static void registerReloadListener(ResourceManagerReloadListener reloadListener) {
         getResourceManager().registerReloadListener(reloadListener);
     }
