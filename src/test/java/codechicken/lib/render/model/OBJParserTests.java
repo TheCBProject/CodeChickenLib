@@ -2,7 +2,7 @@ package codechicken.lib.render.model;
 
 import codechicken.lib.render.CCModel;
 import codechicken.lib.test.TestResourceProvider;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.PrimitiveTopology;
 import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
@@ -18,7 +18,7 @@ public class OBJParserTests {
 
     @Test
     public void testObject() {
-        Map<String, CCModel> modelMap = OBJParser.parse(TestResourceProvider.INSTANCE, Identifier.parse("test:model/test.obj"), VertexFormat.Mode.QUADS, null, false);
+        Map<String, CCModel> modelMap = OBJParser.parse(TestResourceProvider.INSTANCE, Identifier.parse("test:model/test.obj"), PrimitiveTopology.QUADS, null, false);
         CCModel model = modelMap.get("Cube");
         assertNotNull(model);
         ModelMaterial material = model.material();
@@ -27,7 +27,7 @@ public class OBJParserTests {
 
     @Test
     public void testGroup() {
-        Map<String, CCModel> modelMap = OBJParser.parse(TestResourceProvider.INSTANCE, Identifier.parse("test:model/test_group.obj"), VertexFormat.Mode.QUADS, null, false);
+        Map<String, CCModel> modelMap = OBJParser.parse(TestResourceProvider.INSTANCE, Identifier.parse("test:model/test_group.obj"), PrimitiveTopology.QUADS, null, false);
         CCModel model = modelMap.get("Cube");
         assertNotNull(model);
         ModelMaterial material = model.material();
@@ -36,7 +36,7 @@ public class OBJParserTests {
 
     @Test
     public void testGroupObject() {
-        Map<String, CCModel> modelMap = OBJParser.parse(TestResourceProvider.INSTANCE, Identifier.parse("test:model/test_group_object.obj"), VertexFormat.Mode.QUADS, null, false);
+        Map<String, CCModel> modelMap = OBJParser.parse(TestResourceProvider.INSTANCE, Identifier.parse("test:model/test_group_object.obj"), PrimitiveTopology.QUADS, null, false);
         CCModel model = modelMap.get("Group/Cube");
         assertNotNull(model);
         ModelMaterial material = model.material();

@@ -4,7 +4,6 @@ import codechicken.lib.colour.Colour;
 import codechicken.lib.colour.ColourRGBA;
 import codechicken.lib.render.buffer.BakedQuadVertexBuilder;
 import codechicken.lib.render.buffer.ISpriteAwareVertexConsumer;
-import codechicken.lib.render.buffer.TransformingVertexConsumer;
 import codechicken.lib.render.lighting.LC;
 import codechicken.lib.render.lighting.LightMatrix;
 import codechicken.lib.render.lighting.PlanarLightModel;
@@ -13,11 +12,12 @@ import codechicken.lib.render.pipeline.IVertexOperation;
 import codechicken.lib.render.pipeline.IVertexSource;
 import codechicken.lib.render.pipeline.VertexAttribute;
 import codechicken.lib.render.pipeline.attribute.*;
-import codechicken.lib.vec.Matrix4;
 import codechicken.lib.vec.Vector3;
 import codechicken.lib.vec.Vertex5;
-import com.mojang.blaze3d.vertex.*;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import org.jetbrains.annotations.Nullable;
@@ -134,40 +134,6 @@ public class CCRenderState {
      */
     public void bind(VertexConsumer consumer, RenderType renderType) {
         bind(consumer, renderType.format());
-    }
-
-    /**
-     * Bind this {@link CCRenderState} to the given {@link RenderType}.
-     *
-     * @param renderType The {@link RenderType} to bind to.
-     * @param source     The {@link MultiBufferSource} instance.
-     */
-    public void bind(RenderType renderType, MultiBufferSource source) {
-        bind(source.getBuffer(renderType), renderType.format());
-    }
-
-    /**
-     * Bind this {@link CCRenderState} to the given {@link RenderType}, applying
-     * the given MatrixStack.
-     *
-     * @param renderType The {@link RenderType} to bind to.
-     * @param source     The {@link MultiBufferSource} instance.
-     * @param mStack     The {@link PoseStack} to apply.
-     */
-    public void bind(RenderType renderType, MultiBufferSource source, PoseStack mStack) {
-        bind(new TransformingVertexConsumer(source.getBuffer(renderType), mStack), renderType.format());
-    }
-
-    /**
-     * Bind this {@link CCRenderState} to the given {@link RenderType}, applying
-     * the given MatrixStack.
-     *
-     * @param renderType The {@link RenderType} to bind to.
-     * @param getter     The {@link MultiBufferSource} instance.
-     * @param mat        The {@link Matrix4} to apply.
-     */
-    public void bind(RenderType renderType, MultiBufferSource getter, Matrix4 mat) {
-        bind(new TransformingVertexConsumer(getter.getBuffer(renderType), mat), renderType.format());
     }
 
     /**

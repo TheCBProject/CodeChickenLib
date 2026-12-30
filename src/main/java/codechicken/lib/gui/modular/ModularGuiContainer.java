@@ -12,8 +12,6 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
-import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
@@ -85,7 +83,8 @@ public class ModularGuiContainer<T extends AbstractContainerMenu> extends Abstra
 
         super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 
-        if (!handleFloatingItemRender(graphics, mouseX, mouseY) && !renderHoveredStackToolTip(graphics, mouseX, mouseY)) {
+        boolean carrying = !modularGui.vanillaSlotRendering() && !menu.getCarried().isEmpty() && modularGui.doesFloatingItemDisableToolTips();
+        if (!carrying && !renderHoveredStackToolTip(graphics, mouseX, mouseY)) {
             modularGui.renderOverlay(graphics, partialTicks);
         }
     }
@@ -105,48 +104,6 @@ public class ModularGuiContainer<T extends AbstractContainerMenu> extends Abstra
     public void extractCarriedItem(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
         if (modularGui.vanillaSlotRendering()) return;
         super.extractCarriedItem(guiGraphics, mouseX, mouseY);
-    }
-
-    @Override
-    public void extractSnapbackItem(GuiGraphicsExtractor guiGraphics) {
-        if (modularGui.vanillaSlotRendering()) return;
-        super.extractSnapbackItem(guiGraphics);
-    }
-
-    protected boolean handleFloatingItemRender(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        if (modularGui.vanillaSlotRendering()) return false;
-        boolean ret = false;
-
-        ItemStack stack = draggingItem.isEmpty() ? menu.getCarried() : draggingItem;
-        if (!stack.isEmpty()) {
-            int yOffset = draggingItem.isEmpty() ? 8 : 16;
-            String countOverride = null;
-            if (!draggingItem.isEmpty() && isSplittingStack) {
-                stack = stack.copyWithCount(Mth.ceil((float) stack.getCount() / 2.0F));
-            } else if (isQuickCrafting && quickCraftSlots.size() > 1) {
-                stack = stack.copyWithCount(this.quickCraftingRemainder);
-                if (stack.isEmpty()) {
-                    countOverride = ChatFormatting.YELLOW + "0";
-                }
-            }
-            extractFloatingItem(graphics, stack, mouseX - 8, mouseY - yOffset, countOverride);
-            ret = modularGui.doesFloatingItemDisableToolTips();
-        }
-
-        if (snapbackData != null) {
-            float anim = Mth.clamp((float) (Util.getMillis() - snapbackData.time()) / 100.0F, 0F, 1F);
-            int xDist = snapbackData.end().x - snapbackData.start().x;
-            int yDist = snapbackData.end().y - snapbackData.start().y;
-            int xPos = snapbackData.start().x + (int) ((float) xDist * anim);
-            int yPos = snapbackData.start().y + (int) ((float) yDist * anim);
-            extractFloatingItem(graphics, snapbackData.item(), xPos + leftPos, yPos + topPos, null);
-            if (anim >= 1.0F) {
-                this.snapbackData = null;
-            }
-            ret = modularGui.doesFloatingItemDisableToolTips();
-        }
-
-        return ret;
     }
 
     protected boolean renderHoveredStackToolTip(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
@@ -237,13 +194,11 @@ public class ModularGuiContainer<T extends AbstractContainerMenu> extends Abstra
         int slotY = slot.y + topPos;
         ItemStack slotStack = slot.getItem();
         boolean dragingToSlot = false;
-        boolean dontRenderItem = slot == this.clickedSlot && !this.draggingItem.isEmpty() && !this.isSplittingStack;
+        boolean dontRenderItem = false;
 
         ItemStack carriedStack = this.menu.getCarried();
         String countString = null;
-        if (slot == this.clickedSlot && !this.draggingItem.isEmpty() && this.isSplittingStack && !slotStack.isEmpty()) {
-            slotStack = slotStack.copyWithCount(slotStack.getCount() / 2);
-        } else if (this.isQuickCrafting && this.quickCraftSlots.contains(slot) && !carriedStack.isEmpty()) {
+        if (this.isQuickCrafting && this.quickCraftSlots.contains(slot) && !carriedStack.isEmpty()) {
             if (this.quickCraftSlots.size() == 1) {
                 return;
             }

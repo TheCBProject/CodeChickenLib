@@ -28,7 +28,7 @@ import org.jetbrains.annotations.Nullable;
  * @see GuiGraphicsExtractor
  */
 // TODO document all these, they mostly came from the old GuiRender class from ModularGui, and all had documentation.
-public interface GuiGraphicsExtractorExtension {
+public interface CCGuiGraphicsExtractorExtension {
 
     private GuiGraphicsExtractor self() {
         return (GuiGraphicsExtractor) this;

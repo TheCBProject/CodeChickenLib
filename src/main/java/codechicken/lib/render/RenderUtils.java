@@ -1,17 +1,11 @@
 package codechicken.lib.render;
 
-import codechicken.lib.render.buffer.TransformingVertexConsumer;
 import codechicken.lib.vec.*;
+import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat;
-import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
 
@@ -48,7 +42,7 @@ public class RenderUtils {
     }
 
     public static CCModel makeFluidModel(Cuboid6 bound, TextureAtlasSprite tex, double res) {
-        CCModel model = CCModel.newModel(VertexFormat.Mode.QUADS);
+        CCModel model = CCModel.newModel(PrimitiveTopology.QUADS);
         List<Vertex5> verts = new ArrayList<>();
         makeFluidCuboid(verts, bound, tex, res);
         model.verts = verts.toArray(new Vertex5[0]);
@@ -158,69 +152,8 @@ public class RenderUtils {
         builder.addVertex((float) c.max.x, (float) c.min.y, (float) c.max.z).setColor(r, g, b, a);
     }
 
-    @Deprecated
-    public static void bufferHitbox(Matrix4 mat, MultiBufferSource getter, Camera renderInfo, Cuboid6 cuboid) {
-        Vec3 projectedView = renderInfo.position();
-        bufferHitBox(mat.copy().translate(-projectedView.x, -projectedView.y, -projectedView.z), getter, cuboid);
-    }
-
-    @Deprecated
-    public static void bufferHitBox(Matrix4 mat, MultiBufferSource getter, Cuboid6 cuboid) {
-        VertexConsumer builder = new TransformingVertexConsumer(getter.getBuffer(RenderTypes.lines()), mat);
-        bufferCuboidOutline(builder, cuboid.copy().expand(0.0020000000949949026D), 0.0F, 0.0F, 0.0F, 0.4F);
-    }
-
-    @Deprecated
-    public static void bufferCuboidOutline(VertexConsumer builder, Cuboid6 c, float r, float g, float b, float a) {
-        bufferLinePair(builder, c.min.x, c.min.y, c.min.z, c.max.x, c.min.y, c.min.z, r, g, b, a);
-        bufferLinePair(builder, c.max.x, c.min.y, c.min.z, c.max.x, c.min.y, c.max.z, r, g, b, a);
-        bufferLinePair(builder, c.max.x, c.min.y, c.max.z, c.min.x, c.min.y, c.max.z, r, g, b, a);
-        bufferLinePair(builder, c.min.x, c.min.y, c.max.z, c.min.x, c.min.y, c.min.z, r, g, b, a);
-        bufferLinePair(builder, c.min.x, c.max.y, c.min.z, c.max.x, c.max.y, c.min.z, r, g, b, a);
-        bufferLinePair(builder, c.max.x, c.max.y, c.min.z, c.max.x, c.max.y, c.max.z, r, g, b, a);
-        bufferLinePair(builder, c.max.x, c.max.y, c.max.z, c.min.x, c.max.y, c.max.z, r, g, b, a);
-        bufferLinePair(builder, c.min.x, c.max.y, c.max.z, c.min.x, c.max.y, c.min.z, r, g, b, a);
-        bufferLinePair(builder, c.min.x, c.min.y, c.min.z, c.min.x, c.max.y, c.min.z, r, g, b, a);
-        bufferLinePair(builder, c.max.x, c.min.y, c.min.z, c.max.x, c.max.y, c.min.z, r, g, b, a);
-        bufferLinePair(builder, c.max.x, c.min.y, c.max.z, c.max.x, c.max.y, c.max.z, r, g, b, a);
-        bufferLinePair(builder, c.min.x, c.min.y, c.max.z, c.min.x, c.max.y, c.max.z, r, g, b, a);
-    }
-
-    @Deprecated
-    public static void bufferShapeHitBox(Matrix4 mat, MultiBufferSource buffers, Camera renderInfo, VoxelShape shape) {
-        Vec3 projectedView = renderInfo.position();
-        bufferShapeHitBox(mat.copy().translate(-projectedView.x, -projectedView.y, -projectedView.z), buffers, shape);
-    }
-
-    @Deprecated
-    public static void bufferShapeHitBox(Matrix4 mat, MultiBufferSource buffers, VoxelShape shape) {
-        VertexConsumer builder = new TransformingVertexConsumer(buffers.getBuffer(RenderTypes.lines()), mat);
-        bufferShapeOutline(builder, shape, 0.0F, 0.0F, 0.0F, 0.4F);
-    }
-
-    @Deprecated
-    public static void bufferShapeOutline(VertexConsumer builder, VoxelShape shape, float r, float g, float b, float a) {
-        shape.forAllEdges((x1, y1, z1, x2, y2, z2) -> {
-            bufferLinePair(builder, x1, y1, z1, x2, y2, z2, r, g, b, a);
-        });
-    }
-
-    @Deprecated
-    private static void bufferLinePair(VertexConsumer builder, double x1, double y1, double z1, double x2, double y2, double z2, float r, float g, float b, float a) {
-        Vector3 v1 = vectors[0].set(x1, y1, z1).subtract(x2, y2, z2);
-        double d = v1.mag();
-        v1.divide(d);
-        builder.addVertex((float) x1, (float) y1, (float) z1).setColor(r, g, b, a).setNormal((float) v1.x, (float) v1.y, (float) v1.z);
-        builder.addVertex((float) x2, (float) y2, (float) z2).setColor(r, g, b, a).setNormal((float) v1.x, (float) v1.y, (float) v1.z);
-    }
-
     public static Matrix4 getMatrix(Matrix4 in, Vector3 translation, Rotation rotation, double scale) {
         return in.translate(translation).scale(scale).rotate(rotation);
-    }
-
-    @Deprecated
-    public static Matrix4 getMatrix(Vector3 translation, Rotation rotation, double scale) {
-        return getMatrix(new Matrix4(), translation, rotation, scale);
     }
 
     public static float getPearlBob(double time) {

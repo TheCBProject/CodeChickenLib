@@ -6,7 +6,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.feature.CustomFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.neoforged.neoforge.client.extensions.OrderedSubmitNodeCollectorExtension;
+import net.neoforged.neoforge.client.submit.RenderPhaseKey;
 
 /**
  * Created by covers1624 on 11/2/25.
@@ -15,6 +18,22 @@ public interface CCOrderedSubmitNodeCollectorExtension {
 
     private OrderedSubmitNodeCollector self() {
         return (OrderedSubmitNodeCollector) this;
+    }
+
+    /**
+     * Just {@link OrderedSubmitNodeCollector#submitCustomGeometry}, but wrapped in {@link OrderedSubmitNodeCollectorExtension#submitSpecial}.
+     *
+     * @param phase    The phase.
+     * @param pStack   The pose.
+     * @param type     The render type.
+     * @param renderer Your renderer callback.
+     */
+    default void cc$submitCustomGeometrySpecial(RenderPhaseKey<? super CustomFeatureRenderer.Submit> phase, PoseStack pStack, RenderType type, SubmitNodeCollector.CustomGeometryRenderer renderer) {
+        self().submitSpecial(phase, new CustomFeatureRenderer.Submit(
+                pStack.last().copy(),
+                type,
+                renderer
+        ));
     }
 
     /**

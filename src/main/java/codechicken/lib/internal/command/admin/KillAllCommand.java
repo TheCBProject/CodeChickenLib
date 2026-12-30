@@ -16,6 +16,7 @@ import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.Enemy;
 import org.jetbrains.annotations.Nullable;
 
@@ -69,7 +70,7 @@ public class KillAllCommand {
     }
 
     private static int killEntities(CommandContext<CommandSourceStack> ctx, @Nullable EntityType<?> type, Predicate<Entity> predicate, BiConsumer<ServerLevel, Entity> killFunc) {
-        if (type == EntityType.PLAYER) {
+        if (type == EntityTypes.PLAYER) {
             ctx.getSource().sendSuccess(
                     () -> Component.translatable("ccl.commands.killall.fail.player").withStyle(RED),
                     false);

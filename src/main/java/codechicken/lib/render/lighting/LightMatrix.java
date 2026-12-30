@@ -7,6 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
@@ -96,7 +97,7 @@ public class LightMatrix implements IVertexOperation {
         if ((sampled & 1 << i) == 0) {
             BlockPos bp = new BlockPos(pos.getX() + (i % 3) - 1, pos.getY() + (i / 9) - 1, pos.getZ() + (i / 3 % 3) - 1);
             BlockState b = access.getBlockState(bp);
-            bSamples[i] = LevelRenderer.getLightCoords(access, bp);
+            bSamples[i] = LightCoordsUtil.getLightCoords(access, bp);
             aSamples[i] = b.getShadeBrightness(access, bp);
             sampled |= 1 << i;
         }

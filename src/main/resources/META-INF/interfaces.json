@@ -9,6 +9,6 @@
         'codechicken/lib/render/extension/CCOrderedSubmitNodeCollectorExtension'
     ],
     "net/minecraft/client/gui/GuiGraphicsExtractor": [
-        'codechicken/lib/gui/render/GuiGraphicsExtractorExtension'
+        'codechicken/lib/gui/render/CCGuiGraphicsExtractorExtension'
     ]
 }

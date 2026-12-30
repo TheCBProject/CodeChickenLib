@@ -5,16 +5,18 @@ import codechicken.lib.render.CCRenderPipelines;
 import codechicken.lib.render.RenderUtils;
 import codechicken.lib.render.buffer.TransformingVertexConsumer;
 import codechicken.lib.vec.Cuboid6;
+import codechicken.lib.vec.Matrix4;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.covers1624.quack.util.CrashLock;
-import net.minecraft.client.Camera;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.context.ContextKey;
+import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
+import net.neoforged.neoforge.client.submit.RenderPhaseKeys;
 import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.Nullable;
 
@@ -40,7 +42,6 @@ public class HighlightHandler {
                     .createRenderSetup()
     );
 
-    // TODO depth toggle is broken
     private static final RenderType boxNoDepth = RenderType.create(
             MOD_ID + ":box_no_depth",
             RenderSetup.builder(CCRenderPipelines.POSITION_COLOR_NO_DEPTH)
@@ -49,30 +50,51 @@ public class HighlightHandler {
 
     public static void init() {
         LOCK.lock();
-        NeoForge.EVENT_BUS.addListener(HighlightHandler::renderLevelLast);
+        NeoForge.EVENT_BUS.addListener(HighlightHandler::extractRenderState);
+        NeoForge.EVENT_BUS.addListener(HighlightHandler::submitCustomGeometry);
     }
 
-    private static void renderLevelLast(RenderLevelStageEvent.AfterTranslucentParticles event) {
+    private static void extractRenderState(ExtractLevelRenderStateEvent event) {
         if (highlight != null) {
-            MultiBufferSource.BufferSource source = Minecraft.getInstance().renderBuffers().bufferSource();
-            Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
-            Vec3 cameraPos = camera.position();
-            PoseStack pStack = event.getPoseStack();
-            pStack.pushPose();
-
-            pStack.translate(-cameraPos.x, -cameraPos.y, -cameraPos.z);
-            pStack.translate(highlight.getX(), highlight.getY(), highlight.getZ());
-
-            RenderUtils.bufferCuboidSolid(
-                    new TransformingVertexConsumer(source.getBuffer(useDepth ? box : boxNoDepth), pStack),
-                    BOX,
-                    RED[0], RED[1], RED[2], RED[3]
+            event.getRenderState().setRenderData(
+                    HighlightState.KEY,
+                    new HighlightState(
+                            highlight,
+                            useDepth
+                    )
             );
-
-            source.endBatch();
-
-            pStack.popPose();
         }
     }
 
+    private static void submitCustomGeometry(SubmitCustomGeometryEvent event) {
+        var levelState = event.getLevelRenderState();
+        var state = levelState.getRenderData(HighlightState.KEY);
+        if (state == null) return;
+
+        var cam = levelState.cameraRenderState.pos;
+        var collector = event.getSubmitNodeCollector();
+        var pStack = event.getPoseStack();
+
+        pStack.pushPose();
+        pStack.translate(state.pos.getX() - cam.x(), state.pos.getY() - cam.y(), state.pos.getZ() - cam.z());
+        if (state.useDepth) {
+            collector.submitCustomGeometry(pStack, box, HighlightHandler::bufferBox);
+        } else {
+            collector.cc$submitCustomGeometrySpecial(RenderPhaseKeys.ALWAYS_ON_TOP, pStack, boxNoDepth, HighlightHandler::bufferBox);
+        }
+        pStack.popPose();
+    }
+
+    private static void bufferBox(PoseStack.Pose pose, VertexConsumer r) {
+        RenderUtils.bufferCuboidSolid(
+                new TransformingVertexConsumer(r, new Matrix4(pose)),
+                BOX,
+                RED[0], RED[1], RED[2], RED[3]
+        );
+    }
+
+    private record HighlightState(BlockPos pos, boolean useDepth) {
+
+        private static final ContextKey<HighlightState> KEY = new ContextKey<>(Identifier.fromNamespaceAndPath(MOD_ID, "highlight_state"));
+    }
 }

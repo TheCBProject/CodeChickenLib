@@ -3,6 +3,7 @@ package codechicken.lib.render;
 import codechicken.lib.vec.Quat;
 import codechicken.lib.vec.Vector3;
 import codechicken.lib.vec.Vertex5;
+import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
@@ -42,8 +43,8 @@ public class CCModelLibrary {
             quat.rotate(vec);
         }
 
-        icosahedron4 = CCModel.newModel(VertexFormat.Mode.TRIANGLES, 60);
-        icosahedron7 = CCModel.newModel(VertexFormat.Mode.QUADS, 80);
+        icosahedron4 = CCModel.newModel(PrimitiveTopology.TRIANGLES, 60);
+        icosahedron7 = CCModel.newModel(PrimitiveTopology.QUADS, 80);
 
         i = 0;
         //top

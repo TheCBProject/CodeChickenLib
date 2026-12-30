@@ -1,7 +1,7 @@
 package codechicken.lib.render.pipeline;
 
 import codechicken.lib.render.CCRenderState;
-import com.mojang.blaze3d.vertex.VertexFormatElement;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -48,10 +48,10 @@ public class CCRenderPipeline {
 
         unbuild();
 
-        if (renderState.fmt.contains(VertexFormatElement.NORMAL)) {
+        if (renderState.fmt.contains(DefaultVertexFormat.NORMAL_SEMANTIC_NAME)) {
             addAttribute(renderState.normalAttrib);
         }
-        if (renderState.fmt.contains(VertexFormatElement.COLOR)) {
+        if (renderState.fmt.contains(DefaultVertexFormat.COLOR_SEMANTIC_NAME)) {
             addAttribute(renderState.colourAttrib);
         }
         if (renderState.computeLighting) {

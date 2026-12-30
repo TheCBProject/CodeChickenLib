@@ -21,6 +21,7 @@ abstract class GameNarratorMixin {
             )
     )
     private Narrator redirectGetNarator(Minecraft mc) {
+        mc.options.onboardAccessibility = false;
         // GO AWAY NARRATOR ERRORS!
         return Narrator.EMPTY;
     }

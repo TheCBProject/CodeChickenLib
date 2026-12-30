@@ -5,6 +5,8 @@ import codechicken.lib.util.CCLTags;
 import net.covers1624.quack.util.CrashLock;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
+import net.minecraft.references.BlockIds;
+import net.minecraft.references.BlockItemIds;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.bus.api.IEventBus;
@@ -62,22 +64,23 @@ public class DataGenerators {
                     .addTag(CCLTags.Blocks.WOOLS_GREEN)
                     .addTag(CCLTags.Blocks.WOOLS_RED)
                     .addTag(CCLTags.Blocks.WOOLS_BLACK);
-            tag(CCLTags.Blocks.WOOLS_WHITE).add(Blocks.WHITE_WOOL);
-            tag(CCLTags.Blocks.WOOLS_ORANGE).add(Blocks.ORANGE_WOOL);
-            tag(CCLTags.Blocks.WOOLS_MAGENTA).add(Blocks.MAGENTA_WOOL);
-            tag(CCLTags.Blocks.WOOLS_LIGHT_BLUE).add(Blocks.LIGHT_BLUE_WOOL);
-            tag(CCLTags.Blocks.WOOLS_YELLOW).add(Blocks.YELLOW_WOOL);
-            tag(CCLTags.Blocks.WOOLS_LIME).add(Blocks.LIME_WOOL);
-            tag(CCLTags.Blocks.WOOLS_PINK).add(Blocks.PINK_WOOL);
-            tag(CCLTags.Blocks.WOOLS_GRAY).add(Blocks.GRAY_WOOL);
-            tag(CCLTags.Blocks.WOOLS_LIGHT_GRAY).add(Blocks.LIGHT_GRAY_WOOL);
-            tag(CCLTags.Blocks.WOOLS_CYAN).add(Blocks.CYAN_WOOL);
-            tag(CCLTags.Blocks.WOOLS_PURPLE).add(Blocks.PURPLE_WOOL);
-            tag(CCLTags.Blocks.WOOLS_BLUE).add(Blocks.BLUE_WOOL);
-            tag(CCLTags.Blocks.WOOLS_BROWN).add(Blocks.BROWN_WOOL);
-            tag(CCLTags.Blocks.WOOLS_GREEN).add(Blocks.GREEN_WOOL);
-            tag(CCLTags.Blocks.WOOLS_RED).add(Blocks.RED_WOOL);
-            tag(CCLTags.Blocks.WOOLS_BLACK).add(Blocks.BLACK_WOOL);
+            var woolBlocks = BlockItemIds.WOOL;
+            tag(CCLTags.Blocks.WOOLS_WHITE).add(woolBlocks.white().block());
+            tag(CCLTags.Blocks.WOOLS_ORANGE).add(woolBlocks.orange().block());
+            tag(CCLTags.Blocks.WOOLS_MAGENTA).add(woolBlocks.magenta().block());
+            tag(CCLTags.Blocks.WOOLS_LIGHT_BLUE).add(woolBlocks.lightBlue().block());
+            tag(CCLTags.Blocks.WOOLS_YELLOW).add(woolBlocks.yellow().block());
+            tag(CCLTags.Blocks.WOOLS_LIME).add(woolBlocks.lime().block());
+            tag(CCLTags.Blocks.WOOLS_PINK).add(woolBlocks.pink().block());
+            tag(CCLTags.Blocks.WOOLS_GRAY).add(woolBlocks.gray().block());
+            tag(CCLTags.Blocks.WOOLS_LIGHT_GRAY).add(woolBlocks.lightGray().block());
+            tag(CCLTags.Blocks.WOOLS_CYAN).add(woolBlocks.cyan().block());
+            tag(CCLTags.Blocks.WOOLS_PURPLE).add(woolBlocks.purple().block());
+            tag(CCLTags.Blocks.WOOLS_BLUE).add(woolBlocks.blue().block());
+            tag(CCLTags.Blocks.WOOLS_BROWN).add(woolBlocks.brown().block());
+            tag(CCLTags.Blocks.WOOLS_GREEN).add(woolBlocks.green().block());
+            tag(CCLTags.Blocks.WOOLS_RED).add(woolBlocks.red().block());
+            tag(CCLTags.Blocks.WOOLS_BLACK).add(woolBlocks.black().block());
         }
 
         @Override
@@ -111,22 +114,23 @@ public class DataGenerators {
                     .addTag(CCLTags.Items.WOOLS_GREEN)
                     .addTag(CCLTags.Items.WOOLS_RED)
                     .addTag(CCLTags.Items.WOOLS_BLACK);
-            tag(CCLTags.Items.WOOLS_WHITE).add(Items.WHITE_WOOL);
-            tag(CCLTags.Items.WOOLS_ORANGE).add(Items.ORANGE_WOOL);
-            tag(CCLTags.Items.WOOLS_MAGENTA).add(Items.MAGENTA_WOOL);
-            tag(CCLTags.Items.WOOLS_LIGHT_BLUE).add(Items.LIGHT_BLUE_WOOL);
-            tag(CCLTags.Items.WOOLS_YELLOW).add(Items.YELLOW_WOOL);
-            tag(CCLTags.Items.WOOLS_LIME).add(Items.LIME_WOOL);
-            tag(CCLTags.Items.WOOLS_PINK).add(Items.PINK_WOOL);
-            tag(CCLTags.Items.WOOLS_GRAY).add(Items.GRAY_WOOL);
-            tag(CCLTags.Items.WOOLS_LIGHT_GRAY).add(Items.LIGHT_GRAY_WOOL);
-            tag(CCLTags.Items.WOOLS_CYAN).add(Items.CYAN_WOOL);
-            tag(CCLTags.Items.WOOLS_PURPLE).add(Items.PURPLE_WOOL);
-            tag(CCLTags.Items.WOOLS_BLUE).add(Items.BLUE_WOOL);
-            tag(CCLTags.Items.WOOLS_BROWN).add(Items.BROWN_WOOL);
-            tag(CCLTags.Items.WOOLS_GREEN).add(Items.GREEN_WOOL);
-            tag(CCLTags.Items.WOOLS_RED).add(Items.RED_WOOL);
-            tag(CCLTags.Items.WOOLS_BLACK).add(Items.BLACK_WOOL);
+            var woolBlocks = BlockItemIds.WOOL;
+            tag(CCLTags.Items.WOOLS_WHITE).add(woolBlocks.white().item());
+            tag(CCLTags.Items.WOOLS_ORANGE).add(woolBlocks.orange().item());
+            tag(CCLTags.Items.WOOLS_MAGENTA).add(woolBlocks.magenta().item());
+            tag(CCLTags.Items.WOOLS_LIGHT_BLUE).add(woolBlocks.lightBlue().item());
+            tag(CCLTags.Items.WOOLS_YELLOW).add(woolBlocks.yellow().item());
+            tag(CCLTags.Items.WOOLS_LIME).add(woolBlocks.lime().item());
+            tag(CCLTags.Items.WOOLS_PINK).add(woolBlocks.pink().item());
+            tag(CCLTags.Items.WOOLS_GRAY).add(woolBlocks.gray().item());
+            tag(CCLTags.Items.WOOLS_LIGHT_GRAY).add(woolBlocks.lightGray().item());
+            tag(CCLTags.Items.WOOLS_CYAN).add(woolBlocks.cyan().item());
+            tag(CCLTags.Items.WOOLS_PURPLE).add(woolBlocks.purple().item());
+            tag(CCLTags.Items.WOOLS_BLUE).add(woolBlocks.blue().item());
+            tag(CCLTags.Items.WOOLS_BROWN).add(woolBlocks.brown().item());
+            tag(CCLTags.Items.WOOLS_GREEN).add(woolBlocks.green().item());
+            tag(CCLTags.Items.WOOLS_RED).add(woolBlocks.red().item());
+            tag(CCLTags.Items.WOOLS_BLACK).add(woolBlocks.black().item());
         }
 
         @Override
