@@ -261,11 +261,9 @@ public final class StreamNetworkChannel {
                 case SERVER_HANDLED -> registrar.playToServer(type, codec, serverHandler());
                 case BI_DIRECTIONAL -> {
                     if (FMLEnvironment.getDist().isClient()) {
-                        if (FMLEnvironment.getDist().isClient()) {
-                            registrar.playBidirectional(type, codec, serverHandler(), clientHandler());
-                        } else {
-                            registrar.playBidirectional(type, codec, serverHandler());
-                        }
+                        registrar.playBidirectional(type, codec, serverHandler(), clientHandler());
+                    } else {
+                        registrar.playBidirectional(type, codec, serverHandler());
                     }
                 }
             }
